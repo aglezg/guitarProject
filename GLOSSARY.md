@@ -35,6 +35,10 @@ _Avoid_: Transposición
 **Usuario**:
 Una persona con cuenta en la web.
 
+**Nombre de usuario**:
+El identificador único y público de un Usuario, que se muestra precedido de "@" (por ejemplo, @ana) para no confundirlo con un Autor.
+_Avoid_: Alias, nick
+
 **Creador**:
 El Usuario que ha publicado una Canción.
 _Avoid_: Autor
@@ -45,7 +49,7 @@ El Usuario que puede borrar cualquier Canción o Comentario.
 ### Valoración
 
 **Puntuación**:
-La nota de 0 a 10, con un decimal, que un Usuario da a una Canción de otro. Cada Usuario tiene como mucho una por Canción.
+La nota de 0 a 5 estrellas, con un decimal, que un Usuario da a una Canción de otro. Cada Usuario tiene como mucho una por Canción.
 _Avoid_: Ranking, voto
 
 **Comentario**:
