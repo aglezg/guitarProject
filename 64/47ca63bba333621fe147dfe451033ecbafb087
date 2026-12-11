@@ -1,0 +1,23 @@
+.gitignore
+  s_12914e45252139::t_70adc34c41b62d 4
+.scratch/mvp/design.md
+  s_12914e45252139::t_42113b97d37981 1-41
+GLOSSARY.md
+  s_12914e45252139::t_e452b7f043f172 38-41,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6447ca63bba333621fe147dfe451033ecbafb087",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
