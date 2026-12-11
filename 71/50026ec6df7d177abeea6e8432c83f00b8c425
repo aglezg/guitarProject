@@ -1,0 +1,19 @@
+GLOSSARY.md
+  s_12914e45252139::t_6f927c17d34c8b 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7150026ec6df7d177abeea6e8432c83f00b8c425",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
