@@ -1,0 +1,19 @@
+CLAUDE.md
+  s_12914e45252139::t_e602cb1aba5596 14-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "aa8d663791cb0394f075c97423768392ba0891c6",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "unknown"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
