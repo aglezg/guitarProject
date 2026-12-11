@@ -1,0 +1,27 @@
+CLAUDE.md
+  s_12914e45252139::t_1041de2ab73b44 1-13
+docs/agents/domain.md
+  s_12914e45252139::t_b004b06783a781 1-51
+docs/agents/issue-tracker.md
+  s_12914e45252139::t_ebd778d14e4e5f 1-30
+docs/agents/triage-labels.md
+  s_12914e45252139::t_f4ac9551fd349f 1-15
+.claude/settings.json
+  s_12914e45252139::t_0efcea90da96c0 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4bb4e6d4746c135496172e512741a0589f2fab97",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
