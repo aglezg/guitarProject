@@ -1,0 +1,29 @@
+.npmrc
+  s_201b0ec5e0787b::t_91a72b064944e2 1-2
+.nvmrc
+  s_12914e45252139::t_4fe5911f2ec178 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "94c49f3463bab0309d423bdfc5de020787fcfef4",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    },
+    "s_201b0ec5e0787b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23eb553a-b931-4a2f-be96-48539ae7c556",
+        "model": "unknown"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
