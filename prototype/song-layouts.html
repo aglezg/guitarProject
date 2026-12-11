@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTIPO · Cancionero</title>
+<!--
+  PROTOTIPO DESECHABLE. No es código de producción.
+  Segunda iteración sobre la variante C (las tres originales están en variants.html).
+  Datos en memoria: al recargar se reinician. Letras inventadas. El inicio de sesión es simulado.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.45; color: #17202a; background: #fff; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  a { color: inherit; text-decoration: none; }
+  .muted { color: #6b7480; }
+  .btn { background: #2456e6; color: #fff; border-radius: 8px; padding: 9px 16px; font-weight: 600; display: inline-block; white-space: nowrap; }
+  .ghost { border: 1px solid #d5d9df; border-radius: 8px; padding: 7px 14px; }
+  input, textarea { width: 100%; border: 1px solid #d5d9df; border-radius: 8px; padding: 10px 12px; background: #fff; }
+  textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .user { color: #2456e6; background: #e5ecfd; border-radius: 99px; padding: 1px 8px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .score { font-weight: 700; white-space: nowrap; }
+  .score i { color: #f5a623; font-style: normal; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid #e4e7eb; background: #f8f9fb; }
+  header .logo { font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
+  header .search { flex: 1; max-width: 520px; margin: 0 auto; }
+  .page { max-width: 720px; margin: 0 auto; padding: 24px 18px 60px; }
+
+  .search { position: relative; text-align: left; }
+  .search input { border-radius: 99px; padding: 11px 18px; }
+  .results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid #d5d9df; border-radius: 12px; box-shadow: 0 10px 30px #0002; z-index: 5; padding: 6px; }
+
+  .home-top { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 12px 20px; }
+  .hero { text-align: center; padding: 6vh 0 36px; }
+  .hero .emoji { font-size: 6rem; line-height: 1.1; }
+  .hero h1 { font-size: 2.8rem; letter-spacing: -.03em; margin-bottom: 22px; }
+  .hero .search { max-width: 560px; margin: 0 auto; }
+  .hero input { padding: 15px 22px; box-shadow: 0 2px 10px #0000000f; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 900px; margin: 0 auto; padding: 0 18px 60px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 8px; border-bottom: 1px solid #eef1f5; }
+  .item:hover { background: #f4f6fa; }
+  .item .what { min-width: 0; }
+  .item .what b { display: block; }
+
+  section { border-top: 1px solid #e4e7eb; margin-top: 30px; padding-top: 22px; }
+  .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 10px; }
+  .chordlist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .chordlist span { border: 1px solid #2456e6; color: #2456e6; border-radius: 6px; padding: 3px 9px; font-weight: 700; }
+  .sheet { font-family: ui-monospace, Menlo, monospace; font-size: 14px; overflow-x: auto; }
+  .sheet div { white-space: pre; min-height: 1.35em; }
+  .ch { color: #2456e6; font-weight: 700; }
+  .sec { font-weight: 700; margin-top: .6em; }
+
+  .stars { position: relative; display: inline-block; font-size: 44px; line-height: 1; color: #dde1e7; cursor: pointer; touch-action: none; user-select: none; white-space: nowrap; }
+  .stars .fill { position: absolute; left: 0; top: 0; overflow: hidden; color: #f5a623; pointer-events: none; }
+  .rating { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+  .comment { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef1f5; }
+  .send { display: flex; gap: 8px; margin-top: 12px; }
+
+  .form { max-width: 1050px; margin: 0 auto; padding: 24px 18px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .form label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field { margin-bottom: 14px; }
+  .preview { border: 1px solid #e4e7eb; border-radius: 10px; padding: 14px; min-width: 0; align-self: start; }
+  .login { max-width: 380px; margin: 10vh auto; text-align: center; padding: 28px; border: 1px solid #e4e7eb; border-radius: 14px; }
+  .login > * { margin-bottom: 14px; }
+
+  .wide { max-width: 1120px; margin: 0 auto; padding: 24px 20px 120px; }
+  .card { border: 1px solid #e4e7eb; border-radius: 14px; padding: 16px; background: #fff; }
+  .card + .card { margin-top: 14px; }
+  .card h2 { margin-bottom: 10px; }
+  .big { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .side .item { padding: 9px 4px; }
+  .side .item:last-child { border-bottom: 0; }
+  .side .stars, .compact .stars { font-size: 34px; }
+  .why { display: block; font-size: .75rem; color: #8a929d; }
+
+  /* 1: letra a la izquierda, barra lateral */
+  .l1 { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 28px; align-items: start; }
+
+  /* 2: cabecera destacada y tres columnas */
+  .band { background: linear-gradient(135deg, #eef3ff, #fff7e8); border-bottom: 1px solid #e4e7eb; }
+  .band > div { max-width: 1120px; margin: 0 auto; padding: 26px 20px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .band h1 { font-size: 2.2rem; }
+  .l2 { display: grid; grid-template-columns: 210px minmax(0,1fr) 290px; gap: 22px; align-items: start; }
+  .l2 .tools-col { position: sticky; top: 14px; }
+
+  /* 3: comentarios al lado, puntuación fija abajo */
+  .l3 { display: grid; grid-template-columns: minmax(0,1fr) 400px; gap: 24px; align-items: start; }
+  .l3 .comments-col { position: sticky; top: 14px; max-height: calc(100vh - 150px); overflow-y: auto; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .tiles .item { border: 1px solid #e4e7eb; border-radius: 12px; padding: 14px; }
+  .ratebar { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #d5d9df; box-shadow: 0 8px 28px #0002; border-radius: 99px; padding: 6px 20px; display: flex; align-items: center; gap: 14px; white-space: nowrap; z-index: 4; }
+  .ratebar .stars { font-size: 30px; }
+
+  .overlay { position: fixed; inset: 0; background: #0b1020aa; display: grid; place-items: center; z-index: 50; padding: 18px; }
+  .overlay .login { background: #fff; margin: 0; width: 100%; position: relative; }
+  .close { position: absolute; top: 10px; right: 14px; font-size: 1.2rem; }
+
+  #switcher { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; background: #ff2d87; color: #fff; border-radius: 99px; display: flex; align-items: center; gap: 8px; padding: 5px 8px; box-shadow: 0 6px 24px #0005; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  #switcher button { width: 32px; height: 32px; border-radius: 50%; background: #fff3; }
+
+  @media (max-width: 960px) {
+    .l1, .l2, .l3 { grid-template-columns: minmax(0,1fr); }
+    .l2 .tools-col, .l3 .comments-col { position: static; max-height: none; }
+  }
+
+  @media (max-width: 700px) {
+    header { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    header .search { order: 3; flex-basis: 100%; }
+    header .actions { margin-left: auto; }
+    .lists, .form { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding: 2vh 18px 28px; }
+    .hero .emoji { font-size: 4.5rem; }
+    .hero h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const SAMPLE = `[Intro] G  D  A  D
+
+[Primera Parte]
+D                    A
+Salgo temprano a caminar
+G                   D
+con la guitarra al hombro
+Bm                   G
+y una canción sin terminar
+         A          D
+que me sabe a poco
+
+[Estribillo]
+ G            D
+Suena, suena despacito
+ A            Bm
+que la tarde se va
+ G            D/F#
+si me pierdo en el camino
+ A            D
+tú me vienes a buscar`;
+
+const songs = [
+  { id: 1, title: 'Camino despacito', artist: 'Los Inventados', by: 'ana', tone: 'D', score: 4.4, votes: 23, note: 'Completa', date: 5 },
+  { id: 2, title: 'Camino despacito', artist: 'Los Inventados', by: 'luis', tone: 'D', score: 3.7, votes: 9, note: 'Fácil, para empezar', date: 8 },
+  { id: 3, title: 'Faro de papel', artist: 'Marta Ruiz', by: 'martaruiz', tone: 'G', score: 4.6, votes: 41, note: '', date: 2 },
+  { id: 4, title: 'Tren de madrugada', artist: 'La Vía Muerta', by: 'pablo_g', tone: 'Am', score: 3.4, votes: 12, note: '', date: 9 },
+  { id: 5, title: 'Sal en la ventana', artist: 'Nora Gil', by: 'ana', tone: 'E', score: 4.1, votes: 17, note: 'Con cejilla', date: 7 },
+  { id: 6, title: 'La última parada', artist: 'Los Inventados', by: 'pablo_g', tone: 'C', score: 3.9, votes: 6, note: '', date: 6 },
+];
+songs.forEach(s => { s.body = SAMPLE; s.comments = []; });
+songs[0].comments = [
+  { by: 'luis', text: 'El cambio a Bm del estribillo suena genial.', likes: 4 },
+  { by: 'martaruiz', text: 'Me ha servido para aprenderla en una tarde.', likes: 2 },
+  { by: 'pablo_g', text: 'Muy buena. En la primera parte yo alargo un poco el Bm antes de pasar al G y queda más parecido a la original. Si estás empezando, practica primero solo ese cambio, despacio, y luego añade el rasgueo.', likes: 11 },
+  { by: 'nora', text: '¿Alguien sabe qué rasgueo lleva el estribillo?', likes: 1 },
+  { by: 'carlos_88', text: 'El D/F# me cuesta muchísimo 😅', likes: 7 },
+  { by: 'lucia', text: 'Perfecta 👏', likes: 0 },
+];
+songs[2].comments = [
+  { by: 'ana', text: 'De mis favoritas para tocar en la playa.', likes: 5 },
+  { by: 'luis', text: 'La subí dos tonos y me va mucho mejor para cantarla.', likes: 3 },
+];
+
+const emptyDraft = () => ({ title: '', artist: '', tone: 'D', note: '', body: SAMPLE });
+const params = new URLSearchParams(location.search);
+const state = { layout: Number(params.get('layout')) || 1, shift: 0, query: '', user: params.has('demo') ? 'tu_usuario' : null, after: null, myScores: {}, draft: emptyDraft() };
+
+/* ---- acordes ---- */
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLATS = { Db:'C#', Eb:'D#', Gb:'F#', Ab:'G#', Bb:'A#' };
+const CHORD = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?\d{0,2}((sus|add)\d)?(\/[A-G][#b]?)?$/;
+const move = (c, n) => c.replace(/[A-G][#b]?/g, x => {
+  const i = NOTES.indexOf(FLATS[x] || x);
+  return i < 0 ? x : NOTES[(i + n + 1200) % 12];
+});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const tokens = l => l.replace(/[()]/g, ' ').trim().split(/\s+/);
+const isChordLine = l => { const t = tokens(l); return t[0] !== '' && t.every(x => CHORD.test(x)); };
+function chords(line, n) {
+  let debt = 0; // conserva las columnas cuando el acorde cambia de longitud
+  return line.split(/(\s+|[()])/).map(p => {
+    if (CHORD.test(p)) { const m = move(p, n); debt += m.length - p.length; return `<span class="ch">${m}</span>`; }
+    if (/^ +$/.test(p) && debt) { const len = Math.max(1, p.length - debt); debt -= p.length - len; return ' '.repeat(len); }
+    return esc(p);
+  }).join('');
+}
+const sheet = (body, n = 0) => '<div class="sheet">' + body.split('\n').map(l => {
+  const m = l.match(/^(\[[^\]]+\])(.*)$/);
+  if (m) return `<div class="sec">${esc(m[1])}${chords(m[2], n)}</div>`;
+  return `<div>${isChordLine(l) ? chords(l, n) : esc(l)}</div>`;
+}).join('') + '</div>';
+const used = (body, n) => [...new Set(body.split('\n').map(l => l.replace(/^\[[^\]]+\]/, ''))
+  .filter(isChordLine).flatMap(tokens).map(c => move(c, n)))];
+
+/* ---- datos ---- */
+const norm = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const byScore = l => [...l].sort((a, b) => b.score - a.score);
+const byDate = l => [...l].sort((a, b) => b.date - a.date);
+const sameSong = (a, b) => norm(a.title) === norm(b.title) && norm(a.artist) === norm(b.artist);
+
+/* ---- navegación (el botón atrás del navegador funciona) ---- */
+const screen = () => new URLSearchParams(location.search).get('screen') || 'home';
+const current = () => songs.find(s => s.id === Number(new URLSearchParams(location.search).get('id'))) || songs[0];
+function go(name, id) {
+  const q = new URLSearchParams({ screen: name, layout: state.layout });
+  if (id) q.set('id', id);
+  history.pushState(null, '', '?' + q);
+  state.query = ''; state.shift = 0;
+  render(); scrollTo(0, 0);
+}
+addEventListener('popstate', () => { state.query = ''; state.shift = 0; render(); });
+function newSong() { if (state.user) return go('new'); state.after = ['new']; go('login'); }
+/* sin sesión: ventana emergente, sin salir de la canción */
+let pending = null;
+function requireLogin(action) {
+  if (state.user) return action();
+  pending = action;
+  document.body.insertAdjacentHTML('beforeend', `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="login" role="dialog" aria-modal="true">
+    <button class="close" onclick="closeModal()" aria-label="Cerrar">✕</button><div style="font-size:3rem">🎸</div><h2>Inicia sesión</h2>
+    <p class="muted">Necesitas una cuenta para puntuar, comentar y dar "me gusta".</p>
+    <button class="ghost" onclick="loginHere()"><b style="color:#4285f4">G</b> Continuar con Google</button>
+    <p class="muted" style="font-size:.8rem">(Simulado en el prototipo)</p></div></div>`);
+}
+function closeModal() { pending = null; document.querySelector('.overlay')?.remove(); render(); }
+function loginHere() { const action = pending; state.user = 'tu_usuario'; closeModal(); action?.(); }
+function login() { state.user = 'tu_usuario'; const [name, id] = state.after || ['home']; state.after = null; go(name, id); }
+
+/* ---- piezas ---- */
+const at = u => `<span class="user">@${esc(u)}</span>`;
+const stars = v => `<span class="score"><i>★</i> ${v ? v.toFixed(1) : '–'}</span>`;
+const item = s => `<a class="item" href="javascript:go('song',${s.id})"><span class="what"><b>${esc(s.title)}</b><span class="muted">${esc(s.artist)}</span> · ${at(s.by)}</span>${stars(s.score)}</a>`;
+const resultsHtml = () => {
+  if (!state.query.trim()) return '';
+  const l = songs.filter(s => norm(s.title).includes(norm(state.query)) || norm(s.artist).includes(norm(state.query)));
+  return `<div class="results">${l.map(item).join('') || '<p class="muted" style="padding:10px">No hay canciones con ese título o artista.</p>'}</div>`;
+};
+const search = () => `<div class="search"><input type="search" aria-label="Buscar" placeholder="Busca una canción o un artista" oninput="state.query=this.value; this.nextElementSibling.innerHTML=resultsHtml()"><div></div></div>`;
+const actions = () => `<span class="actions" style="display:flex;gap:10px;align-items:center">${state.user ? at(state.user) : ''}<button class="btn" onclick="newSong()">+ Nueva</button></span>`;
+const header = () => `<header><a class="logo" href="javascript:go('home')">🎸 Cancionero</a>${search()}${actions()}</header>`;
+
+/* ---- puntuación sobre las estrellas ---- */
+const rateValue = (el, e) => { const r = el.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 50) / 10; };
+function paint(el, v) {
+  el.querySelector('.fill').style.width = (v / 5 * 100) + '%';
+  document.getElementById('my-score').textContent = v.toFixed(1);
+}
+function starDown(el, e) { el.setPointerCapture(e.pointerId); paint(el, rateValue(el, e)); }
+function starMove(el, e) { if (el.hasPointerCapture(e.pointerId)) paint(el, rateValue(el, e)); }
+function starUp(el, e) {
+  const v = rateValue(el, e), id = current().id;
+  requireLogin(() => { state.myScores[id] = v; render(); });
+}
+function rating(s) {
+  if (s.by === state.user) return '<p class="muted">No puedes puntuar tus canciones.</p>';
+  const v = state.myScores[s.id];
+  return `<div class="rating"><span class="stars" onpointerdown="starDown(this,event)" onpointermove="starMove(this,event)" onpointerup="starUp(this,event)">★★★★★<span class="fill" style="width:${(v || 0) / 5 * 100}%">★★★★★</span></span>
+    <span>Tu nota: <b id="my-score">${v === undefined ? '–' : v.toFixed(1)}</b></span></div>
+    <p class="muted">Pulsa o arrastra sobre las estrellas.</p>`;
+}
+
+/* ---- comentarios ---- */
+function like(i) { const c = current().comments[i]; requireLogin(() => { c.liked = !c.liked; c.likes += c.liked ? 1 : -1; render(); }); }
+function comment() {
+  const s = current(), text = document.getElementById('new-comment').value.trim();
+  if (text) requireLogin(() => { s.comments.push({ by: state.user, text, likes: 0 }); render(); });
+}
+
+/* ---- bloques de la vista de canción ---- */
+function suggestions(s, n = 5) {
+  const why = o => sameSong(o, s) ? 'La misma canción' : norm(o.artist) === norm(s.artist) ? 'Mismo artista' : 'Popular';
+  const rank = { 'La misma canción': 0, 'Mismo artista': 1, 'Popular': 2 };
+  return byScore(songs.filter(o => o.id !== s.id)).sort((a, b) => rank[why(a)] - rank[why(b)]).slice(0, n)
+    .map(o => `<a class="item" href="javascript:go('song',${o.id})"><span class="what"><b>${esc(o.title)}</b><span class="muted">${esc(o.artist)}</span> · ${at(o.by)}<span class="why">${why(o)}</span></span>${stars(o.score)}</a>`).join('');
+}
+const byline = s => `<p style="margin-top:6px"><span class="muted">Subida por</span> ${at(s.by)}${s.note ? ` · <span class="muted">${esc(s.note)}</span>` : ''}</p>`;
+const average = s => `<span class="big"><span style="color:#f5a623">★</span> ${s.score ? s.score.toFixed(1) : '–'}</span> <span class="muted">${s.votes} votos</span>`;
+const toneTools = s => `<div class="tools" style="margin-top:0"><span>Tono <b>${esc(move(s.tone, state.shift))}</b></span><button class="ghost" onclick="state.shift--;render()">Bajar</button><button class="ghost" onclick="state.shift++;render()">Subir</button></div>`;
+const chordChips = s => `<div class="chordlist">${used(s.body, state.shift).map(c => `<span>${c}</span>`).join('')}</div>`;
+function commentBlock(s) {
+  const l = [...s.comments.entries()].sort((a, b) => b[1].likes - a[1].likes);
+  return `<h2>Comentarios (${l.length})</h2>
+    <div class="send" style="margin:0 0 6px"><input id="new-comment" aria-label="Tu comentario" placeholder="Escribe un comentario…"><button class="btn" onclick="comment()">Comentar</button></div>
+    ${l.map(([i, c]) => `<div class="comment"><span>${at(c.by)} ${esc(c.text)}</span><button style="white-space:nowrap;align-self:start" onclick="like(${i})">${c.liked ? '♥' : '♡'} ${c.likes}</button></div>`).join('') || '<p class="muted" style="padding:10px 0">Todavía no hay comentarios. Escribe el primero.</p>'}`;
+}
+
+const layouts = {
+  1: { name: 'Barra lateral', view: s => `<div class="wide"><div class="l1">
+      <div><h1>${esc(s.title)}</h1><p style="font-size:1.1rem">${esc(s.artist)}</p>${byline(s)}
+        <div class="card" style="margin-top:16px">${toneTools(s)}${chordChips(s)}${sheet(s.body, state.shift)}</div>
+        <div class="card">${commentBlock(s)}</div></div>
+      <aside class="side"><div class="card">${average(s)}<div style="margin-top:14px">${rating(s)}</div></div>
+        <div class="card"><h2>Te podrían interesar</h2>${suggestions(s)}</div></aside>
+    </div></div>` },
+
+  2: { name: 'Cabecera + 3 columnas', view: s => `<div class="band"><div>
+      <div><h1>${esc(s.title)}</h1><p style="font-size:1.2rem">${esc(s.artist)}</p>${byline(s)}</div>
+      <div class="card compact">${average(s)}<div style="margin-top:8px">${rating(s)}</div></div></div></div>
+    <div class="wide"><div class="l2">
+      <div class="tools-col card">${toneTools(s)}<h2 style="margin-top:10px">Acordes</h2>${chordChips(s)}</div>
+      <div><div class="card">${sheet(s.body, state.shift)}</div><div class="card">${commentBlock(s)}</div></div>
+      <aside class="side card"><h2>Te podrían interesar</h2>${suggestions(s)}</aside>
+    </div></div>` },
+
+  3: { name: 'Comentarios al lado', view: s => `<div class="wide">
+      <h1>${esc(s.title)} <span class="muted" style="font-weight:400">· ${esc(s.artist)}</span></h1>${byline(s)}
+      <div class="l3" style="margin-top:16px">
+        <div class="card">${toneTools(s)}${chordChips(s)}${sheet(s.body, state.shift)}</div>
+        <div class="comments-col card">${commentBlock(s)}</div></div>
+      <h2 style="margin:28px 0 12px">Te podrían interesar</h2><div class="tiles">${suggestions(s, 4)}</div>
+    </div>
+    <div class="ratebar">${stars(s.score)}${s.by === state.user ? '<span class="muted">Es tu canción</span>' : `<span class="stars" onpointerdown="starDown(this,event)" onpointermove="starMove(this,event)" onpointerup="starUp(this,event)">★★★★★<span class="fill" style="width:${(state.myScores[s.id] || 0) / 5 * 100}%">★★★★★</span></span><b id="my-score">${state.myScores[s.id]?.toFixed(1) ?? '–'}</b>`}</div>` },
+};
+function cycle(d) {
+  state.layout = (state.layout - 1 + d + 3) % 3 + 1;
+  const q = new URLSearchParams(location.search); q.set('layout', state.layout);
+  history.replaceState(null, '', '?' + q);
+  render();
+}
+addEventListener('keydown', e => {
+  if (screen() !== 'song' || e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowLeft') cycle(-1);
+  if (e.key === 'ArrowRight') cycle(1);
+});
+
+/* ---- pantallas ---- */
+const screens = {
+  home: () => `<div class="home-top">${actions()}</div>
+    <div class="hero"><div class="emoji">🎸</div><h1>Cancionero</h1>${search()}</div>
+    <div class="lists"><div><h2>Las mejor puntuadas</h2>${byScore(songs).slice(0, 4).map(item).join('')}</div>
+    <div><h2>Recién llegadas</h2>${byDate(songs).slice(0, 4).map(item).join('')}</div></div>`,
+
+  song() {
+    const l = layouts[state.layout] || layouts[1];
+    return `${header()}${l.view(current())}<div id="switcher"><button onclick="cycle(-1)" aria-label="Diseño anterior">←</button><span>${state.layout} · ${l.name}</span><button onclick="cycle(1)" aria-label="Diseño siguiente">→</button></div>`;
+  },
+
+  login: () => `${header()}<div class="login"><div style="font-size:3rem">🎸</div><h2>Inicia sesión</h2>
+    <p class="muted">Necesitas una cuenta para subir canciones, puntuar y comentar.</p>
+    <button class="ghost" onclick="login()"><b style="color:#4285f4">G</b> Continuar con Google</button>
+    <p class="muted" style="font-size:.8rem">(Simulado en el prototipo)</p></div>`,
+
+  new() {
+    if (!state.user) { state.after = ['new']; return screens.login(); }
+    const d = state.draft;
+    const input = (key, label) => `<div class="field"><label for="f-${key}">${label}</label><input id="f-${key}" value="${esc(d[key])}" oninput="edit('${key}',this.value)"></div>`;
+    return `${header()}<div class="form"><div><h1 style="margin-bottom:16px">Nueva canción</h1>
+      ${input('title', 'Título')}${input('artist', 'Autor')}<div id="hint">${hint()}</div>${input('tone', 'Tono')}${input('note', 'Descripción (opcional)')}
+      <div class="field"><label for="f-body">Letra y acordes</label><p class="muted">Es un ejemplo: sustitúyelo por tu canción. Los acordes van en la línea de encima.</p>
+      <textarea id="f-body" rows="20" wrap="off" oninput="edit('body',this.value)">${esc(d.body)}</textarea></div>
+      <button class="btn" onclick="publish()">Publicar</button></div>
+      <div class="preview"><p class="muted" style="margin-bottom:10px">Vista previa</p><div id="preview">${preview()}</div></div></div>`;
+  },
+};
+
+/* ---- formulario ---- */
+const preview = () => `<div class="chordlist">${used(state.draft.body, 0).map(c => `<span>${c}</span>`).join('')}</div>${sheet(state.draft.body)}`;
+function hint() {
+  const d = state.draft;
+  const s = d.title.length > 2 && songs.find(x => norm(x.title).includes(norm(d.title)));
+  if (!s || (s.title === d.title && s.artist === d.artist)) return '';
+  return `<p class="field">¿Es <b>${esc(s.title)}</b> de <b>${esc(s.artist)}</b>? <button class="ghost" onclick="useSong(${s.id})">Sí, usar esos datos</button></p>`;
+}
+function useSong(id) { const s = songs.find(x => x.id === id); state.draft.title = s.title; state.draft.artist = s.artist; render(); }
+function edit(key, value) {
+  state.draft[key] = value;
+  document.getElementById('hint').innerHTML = hint();
+  document.getElementById('preview').innerHTML = preview();
+}
+function publish() {
+  const d = state.draft;
+  if (!d.title.trim() || !d.artist.trim()) return alert('Falta el título o el autor');
+  const id = songs.length + 1;
+  songs.push({ ...d, id, by: state.user, score: 0, votes: 0, date: 10, comments: [] });
+  state.draft = emptyDraft();
+  go('song', id);
+}
+
+function render() {
+  document.getElementById('app').innerHTML = (screens[screen()] || screens.home)();
+}
+render();
+</script>
+</body>
+</html>

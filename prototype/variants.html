@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTIPO · Cancionero</title>
+<!--
+  PROTOTIPO DESECHABLE. No es código de producción.
+  Pregunta: ¿cómo deben verse la portada, la vista de canción y el formulario de creación?
+  Tres variantes: ?variant=A|B|C  ·  pantalla: &screen=home|song|new
+  Los datos viven en memoria: al recargar se reinician. Letras inventadas.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.45; padding-bottom: 90px; min-height: 100vh; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  .sheet { font-family: ui-monospace, Menlo, monospace; overflow-x: auto; }
+  .sheet div { white-space: pre; min-height: 1.35em; }
+  .sheet .ch { font-weight: 700; }
+  .sheet .sec { font-weight: 700; margin-top: .6em; }
+
+  #switcher { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 99;
+    background: #ff2d87; color: #fff; border-radius: 99px; display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px; box-shadow: 0 6px 24px #0006; font: 600 13px system-ui; white-space: nowrap; }
+  #switcher button { width: 34px; height: 34px; border-radius: 50%; background: #fff3; }
+
+  /* ---------- A: cuaderno ---------- */
+  .A { background: #f7f1e3; color: #2b2620; font-family: Georgia, serif; }
+  .A .wrap { max-width: 640px; margin: 0 auto; padding: 20px; }
+  .A header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #2b2620; padding-bottom: 10px; }
+  .A header a:first-child { font-size: 1.5rem; font-style: italic; }
+  .A h1 { font-weight: 400; font-size: 2rem; margin-top: 22px; }
+  .A h2 { font-weight: 400; font-style: italic; margin: 28px 0 8px; }
+  .A input, .A textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #2b2620; padding: 10px 2px; }
+  .A textarea { border: 1px solid #2b2620; padding: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .A .row { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; }
+  .A .row .dots { flex: 1; border-bottom: 2px dotted #a99d84; }
+  .A .row small, .A .muted { color: #7a6f5c; }
+  .A .sheet { font-size: 14px; margin-top: 20px; }
+  .A .ch { color: #a3341f; }
+  .A .tools { position: sticky; top: 0; background: #f7f1e3; border-bottom: 1px solid #2b2620; padding: 8px 0; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .A .btn { border: 1px solid #2b2620; padding: 6px 14px; }
+  .A .comment { padding: 10px 0; border-bottom: 1px solid #d9ceb5; }
+
+  /* ---------- B: escenario ---------- */
+  .B { background: #0e0f13; color: #eee; }
+  .B .wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  .B .hero { text-align: center; padding: 34px 0 20px; }
+  .B .hero h1 { font-size: 2rem; letter-spacing: -.03em; margin-bottom: 16px; }
+  .B input, .B textarea { width: 100%; background: #1b1d25; border: 1px solid #2e313d; border-radius: 14px; padding: 13px 16px; }
+  .B textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .B h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: #8b8fa3; margin: 24px 0 10px; }
+  .B .rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .B .card { flex: 0 0 170px; height: 200px; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; scroll-snap-align: start; }
+  .B .card b { line-height: 1.2; }
+  .B .card .score { margin-bottom: auto; font-size: 1.8rem; font-weight: 800; }
+  .B .fab { display: block; margin: 28px auto 0; background: #c6ff3d; color: #111; border-radius: 99px; padding: 14px 26px; font-weight: 700; }
+  .B .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .B .chips { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0; }
+  .B .chip { background: #1b1d25; border-radius: 99px; padding: 8px 14px; white-space: nowrap; }
+  .B .stage .sheet { font-size: 16px; line-height: 1.6; }
+  .B .ch { color: #c6ff3d; }
+  .B .sec { color: #8b8fa3; scroll-margin-top: 90px; }
+  .B .tonebar { position: sticky; top: 0; background: #0e0f13ee; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 10px; }
+  .B .round { width: 46px; height: 46px; border-radius: 50%; background: #1b1d25; font-size: 1.3rem; }
+  .B .panel { background: #1b1d25; border-radius: 18px; padding: 16px; margin-top: 16px; }
+  .B .steps { display: flex; gap: 6px; margin: 18px 0; }
+  .B .steps i { flex: 1; height: 5px; border-radius: 9px; background: #2e313d; }
+  .B .steps i.on { background: #c6ff3d; }
+  .B .field { margin-bottom: 12px; }
+
+  /* ---------- C: biblioteca ---------- */
+  .C { background: #fff; color: #17202a; }
+  .C .shell { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  .C aside { border-right: 1px solid #e4e7eb; background: #f8f9fb; padding: 14px; }
+  .C main { padding: 20px; min-width: 0; }
+  .C input, .C textarea { width: 100%; border: 1px solid #d5d9df; border-radius: 8px; padding: 9px 11px; background: #fff; }
+  .C textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .C .btn { background: #2456e6; color: #fff; border-radius: 8px; padding: 9px 14px; font-weight: 600; display: inline-block; }
+  .C .ghost { border: 1px solid #d5d9df; border-radius: 8px; padding: 6px 12px; }
+  .C .tabs { display: flex; gap: 4px; margin: 12px 0; }
+  .C .tabs button { padding: 5px 10px; border-radius: 99px; }
+  .C .tabs button.on { background: #17202a; color: #fff; }
+  .C .item { display: flex; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 8px; }
+  .C .item.on { background: #e5ecfd; }
+  .C .item small, .C .muted { color: #6b7480; display: block; }
+  .C .cols { display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 26px; margin-top: 16px; }
+  .C .sheet { font-size: 14px; }
+  .C .ch { color: #2456e6; }
+  .C .box { border: 1px solid #e4e7eb; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .C .tag { background: #eef1f5; border-radius: 99px; padding: 3px 10px; font-size: .8rem; }
+  .C .chordlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .C .chordlist span { border: 1px solid #2456e6; color: #2456e6; border-radius: 6px; padding: 3px 9px; font-weight: 700; }
+  .C .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .C .back { display: none; }
+  @media (max-width: 760px) {
+    .C .shell { display: block; }
+    .C aside { border: 0; min-height: 100vh; }
+    .C.on-home main, .C:not(.on-home) aside { display: none; }
+    .C .cols, .C .editor { grid-template-columns: minmax(0,1fr); }
+    .C .back { display: inline-block; margin-bottom: 10px; color: #2456e6; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="switcher">
+  <button onclick="cycle(-1)" aria-label="Variante anterior">←</button>
+  <span id="label"></span>
+  <button onclick="cycle(1)" aria-label="Variante siguiente">→</button>
+</div>
+
+<script>
+const SAMPLE = `[Intro] G  D  A  D
+
+[Primera Parte]
+D                    A
+Salgo temprano a caminar
+G                   D
+con la guitarra al hombro
+Bm                   G
+y una canción sin terminar
+         A          D
+que me sabe a poco
+
+[Estribillo]
+ G            D
+Suena, suena despacito
+ A            Bm
+que la tarde se va
+ G            D/F#
+si me pierdo en el camino
+ A            D
+tú me vienes a buscar`;
+
+const songs = [
+  { id: 1, title: 'Camino despacito', artist: 'Los Inventados', by: 'ana', tone: 'D', score: 8.7, votes: 23, note: 'Completa', date: 5 },
+  { id: 2, title: 'Camino despacito', artist: 'Los Inventados', by: 'luis', tone: 'D', score: 7.4, votes: 9, note: 'Fácil, para empezar', date: 8 },
+  { id: 3, title: 'Faro de papel', artist: 'Marta Ruiz', by: 'marta', tone: 'G', score: 9.2, votes: 41, note: '', date: 2 },
+  { id: 4, title: 'Tren de madrugada', artist: 'La Vía Muerta', by: 'pablo', tone: 'Am', score: 6.8, votes: 12, note: '', date: 9 },
+  { id: 5, title: 'Sal en la ventana', artist: 'Nora Gil', by: 'ana', tone: 'E', score: 8.1, votes: 17, note: 'Con cejilla', date: 7 },
+];
+songs.forEach(s => s.body = SAMPLE);
+const comments = [
+  { by: 'luis', text: 'El cambio a Bm del estribillo suena genial.', likes: 4 },
+  { by: 'marta', text: 'Me ha servido para aprenderla en una tarde.', likes: 2 },
+];
+
+const state = { current: 1, shift: 0, query: '', sort: 'score', step: 1, myScore: null,
+  draft: { title: '', artist: '', tone: 'D', body: SAMPLE } };
+
+/* ---- acordes ---- */
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLATS = { Db:'C#', Eb:'D#', Gb:'F#', Ab:'G#', Bb:'A#' };
+const CHORD = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?\d{0,2}((sus|add)\d)?(\/[A-G][#b]?)?$/;
+const move = (c, n) => c.replace(/[A-G][#b]?/g, x => {
+  const i = NOTES.indexOf(FLATS[x] || x);
+  return i < 0 ? x : NOTES[(i + n + 120) % 12];
+});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const isChordLine = l => { const t = l.replace(/[()]/g, ' ').trim().split(/\s+/); return t[0] !== '' && t.every(x => CHORD.test(x)); };
+
+function chords(line, n) {
+  let debt = 0; // conserva las columnas cuando el acorde cambia de longitud
+  return line.split(/(\s+|[()])/).map(p => {
+    if (CHORD.test(p)) { const m = move(p, n); debt += m.length - p.length; return `<span class="ch">${m}</span>`; }
+    if (/^ +$/.test(p) && debt) { const len = Math.max(1, p.length - debt); debt -= p.length - len; return ' '.repeat(len); }
+    return esc(p);
+  }).join('');
+}
+let sections = [];
+function sheet(body, n = 0) {
+  sections = [];
+  return '<div class="sheet">' + body.split('\n').map(l => {
+    const m = l.match(/^(\[[^\]]+\])(.*)$/);
+    if (m) { sections.push(m[1].slice(1, -1)); return `<div class="sec" id="s${sections.length - 1}">${esc(m[1])}${chords(m[2], n)}</div>`; }
+    return `<div>${isChordLine(l) ? chords(l, n) : esc(l)}</div>`;
+  }).join('') + '</div>';
+}
+const used = (body, n) => [...new Set(body.split('\n').map(l => l.replace(/^\[[^\]]+\]/, ''))
+  .filter(isChordLine).flatMap(l => l.replace(/[()]/g, ' ').trim().split(/\s+/)).map(c => move(c, n)))];
+
+/* ---- datos ---- */
+const norm = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const song = () => songs.find(s => s.id === state.current) || songs[0];
+const found = () => songs.filter(s => norm(s.title + s.artist).includes(norm(state.query)));
+const byScore = l => [...l].sort((a, b) => b.score - a.score);
+const byDate = l => [...l].sort((a, b) => b.date - a.date);
+const twins = s => songs.filter(o => o.id !== s.id && norm(o.title) === norm(s.title) && norm(o.artist) === norm(s.artist));
+const similar = () => state.draft.title.length > 2 ? songs.find(s => norm(s.title).includes(norm(state.draft.title))) : null;
+
+/* ---- navegación ---- */
+const params = () => new URLSearchParams(location.search);
+const variant = () => ['A','B','C'].includes(params().get('variant')) ? params().get('variant') : 'A';
+const screen = () => params().get('screen') || 'home';
+function go(next) {
+  const p = params();
+  Object.entries(next).forEach(([k, v]) => p.set(k, v));
+  history.replaceState(null, '', '?' + p);
+  render(); scrollTo(0, 0);
+}
+function open_(id) { state.current = id; state.shift = 0; state.myScore = null; go({ screen: 'song' }); }
+function cycle(d) { const k = ['A','B','C']; go({ variant: k[(k.indexOf(variant()) + d + 3) % 3] }); }
+function shift(d) { state.shift += d; render(); }
+function like(i) { comments[i].liked = !comments[i].liked; comments[i].likes += comments[i].liked ? 1 : -1; render(); }
+function comment() { const el = document.getElementById('new-comment'); if (el.value.trim()) { comments.push({ by: 'tú', text: el.value.trim(), likes: 0 }); render(); } }
+function rate(v) { state.myScore = Number(v).toFixed(1); render(); }
+function publish() {
+  const d = state.draft;
+  if (!d.title.trim() || !d.artist.trim()) return alert('Falta el título o el autor');
+  const id = songs.length + 1;
+  songs.push({ ...d, id, by: 'tú', score: 0, votes: 0, note: '', date: 10 });
+  state.step = 1;
+  state.draft = { title: '', artist: '', tone: 'D', body: SAMPLE };
+  open_(id);
+}
+/* repinta sin perder el foco ni el cursor */
+function type(key, value) {
+  if (key === 'query') state.query = value; else state.draft[key] = value;
+  const a = document.activeElement, id = a.id, pos = a.selectionStart;
+  render();
+  const el = document.getElementById(id);
+  if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+}
+const field = (key, ph) => `<input id="f-${key}" placeholder="${ph}" value="${esc(key === 'query' ? state.query : state.draft[key])}" oninput="type('${key}', this.value)">`;
+const area = rows => `<textarea id="f-body" rows="${rows}" wrap="off" oninput="type('body', this.value)">${esc(state.draft.body)}</textarea>`;
+const slider = () => `<label>Tu nota: <b>${state.myScore ?? '–'}</b><br><input type="range" min="0" max="10" step="0.1" value="${state.myScore ?? 5}" onchange="rate(this.value)" style="width:100%"></label>`;
+const commentList = (cls) => [...comments.entries()].sort((a, b) => b[1].likes - a[1].likes).map(([i, c]) =>
+  `<div class="${cls}"><b>${esc(c.by)}</b> ${esc(c.text)} <button onclick="like(${i})">${c.liked ? '♥' : '♡'} ${c.likes}</button></div>`).join('');
+const tone = s => move(s.tone, state.shift);
+const hint = () => { const s = similar(); return s ? `<p style="margin:8px 0">¿Es <b>${esc(s.title)}</b> de <b>${esc(s.artist)}</b>? <button onclick="state.draft.title='${esc(s.title)}';state.draft.artist='${esc(s.artist)}';render()"><u>Sí, usar esos datos</u></button></p>` : ''; };
+
+/* ================= A: Cuaderno — todo en una columna, como un libro ================= */
+const A = {
+  name: 'Cuaderno',
+  frame: html => `<div class="wrap"><header><a onclick="go({screen:'home'})">Cancionero</a><a onclick="go({screen:'new'})">+ Añadir canción</a></header>${html}</div>`,
+  home() {
+    const row = s => `<a class="row" onclick="open_(${s.id})"><span>${esc(s.title)} <small>— ${esc(s.artist)}, por ${esc(s.by)}</small></span><span class="dots"></span><b>${s.score.toFixed(1)}</b></a>`;
+    return this.frame(`<h1>¿Qué quieres tocar hoy?</h1>${field('query', 'Busca por título o autor…')}
+      ${state.query ? `<h2>Resultados</h2>${found().map(row).join('') || '<p class="muted">Nada por aquí.</p>'}`
+        : `<h2>Las mejor puntuadas</h2>${byScore(songs).slice(0, 3).map(row).join('')}<h2>Recién llegadas</h2>${byDate(songs).slice(0, 3).map(row).join('')}`}`);
+  },
+  song() {
+    const s = song();
+    return this.frame(`<h1>${esc(s.title)}</h1><p class="muted">${esc(s.artist)} · transcrita por ${esc(s.by)} · ★ ${s.score.toFixed(1)} (${s.votes})</p>
+      ${twins(s).map(t => `<p><a onclick="open_(${t.id})"><u>Otra de ${esc(t.by)} (${t.score.toFixed(1)})</u></a></p>`).join('')}
+      <div class="tools"><span>Tono <b>${tone(s)}</b></span><button class="btn" onclick="shift(-1)">Bajar</button><button class="btn" onclick="shift(1)">Subir</button></div>
+      ${sheet(s.body, state.shift)}
+      <h2>¿Qué te ha parecido?</h2>${s.by === 'tú' ? '<p class="muted">No puedes puntuar tus canciones.</p>' : slider()}
+      <h2>Notas al margen</h2>${commentList('comment')}
+      <input id="new-comment" placeholder="Escribe un comentario…"> <button class="btn" onclick="comment()" style="margin-top:8px">Comentar</button>`);
+  },
+  new() {
+    return this.frame(`<h1>Una canción nueva</h1>${field('title', 'Título')}${field('artist', 'Autor')}${hint()}${field('tone', 'Tono')}
+      <h2>Letra y acordes</h2><p class="muted">Pégala con los acordes en la línea de encima.</p>${area(12)}
+      <h2>Así se verá</h2>${sheet(state.draft.body)}<p style="margin-top:20px"><button class="btn" onclick="publish()">Publicar</button></p>`);
+  },
+};
+
+/* ================= B: Escenario — oscuro, grande, pensado para tocar ================= */
+const hue = s => [...norm(s.title)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+const B = {
+  name: 'Escenario',
+  home() {
+    const card = s => `<a class="card" style="background:linear-gradient(160deg,hsl(${hue(s)} 70% 45%),hsl(${hue(s) + 50} 60% 22%))" onclick="open_(${s.id})"><span class="score">${s.score.toFixed(1)}</span><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(s.by)}</small></a>`;
+    const rail = (t, l) => `<h2>${t}</h2><div class="rail">${l.map(card).join('') || 'Nada por aquí.'}</div>`;
+    return `<div class="wrap"><div class="hero"><h1>Coge la guitarra.</h1>${field('query', '🔍 Canción o artista')}</div>
+      ${state.query ? rail('Resultados', found()) : rail('Top', byScore(songs)) + rail('Nuevas', byDate(songs))}
+      <button class="fab" onclick="state.step=1;go({screen:'new'})">+ Subir canción</button></div>`;
+  },
+  song() {
+    const s = song(), body = sheet(s.body, state.shift);
+    return `<div class="wrap stage"><div class="top"><button class="round" onclick="go({screen:'home'})">←</button><div style="flex:1"><b>${esc(s.title)}</b><br><small>${esc(s.artist)} · por ${esc(s.by)}</small></div><b style="color:#c6ff3d">★ ${s.score.toFixed(1)}</b></div>
+      <div class="chips">${sections.map((n, i) => `<button class="chip" onclick="document.getElementById('s${i}').scrollIntoView({behavior:'smooth'})">${esc(n)}</button>`).join('')}</div>
+      <div class="tonebar"><button class="round" onclick="shift(-1)">−</button><div style="text-align:center"><small>TONO</small><br><b style="font-size:1.5rem">${tone(s)}</b></div><button class="round" onclick="shift(1)">+</button></div>
+      ${body}
+      <div class="panel">${s.by === 'tú' ? 'No puedes puntuar tus canciones.' : slider()}</div>
+      <div class="panel">${commentList('field')}<input id="new-comment" placeholder="Di algo…"><button class="chip" onclick="comment()" style="margin-top:8px;background:#2e313d">Enviar</button></div>
+      ${twins(s).map(t => `<div class="panel"><a onclick="open_(${t.id})">Prueba también la de ${esc(t.by)} · ★ ${t.score.toFixed(1)} →</a></div>`).join('')}</div>`;
+  },
+  new() {
+    const n = state.step;
+    const steps = [
+      `<h2>1 · ¿Qué canción es?</h2><div class="field">${field('title', 'Título')}</div><div class="field">${field('artist', 'Autor')}</div><div class="field">${field('tone', 'Tono')}</div>${hint()}`,
+      `<h2>2 · Pega la letra con los acordes</h2>${area(16)}`,
+      `<h2>3 · Revisa antes de publicar</h2><div class="panel stage"><b>${esc(state.draft.title || 'Sin título')}</b> · ${esc(state.draft.artist || 'Sin autor')}<br><br>${sheet(state.draft.body)}</div>`,
+    ];
+    return `<div class="wrap" style="max-width:640px"><div class="top"><button class="round" onclick="go({screen:'home'})">✕</button><b>Nueva canción</b><span style="width:46px"></span></div>
+      <div class="steps">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>${steps[n - 1]}
+      <div class="top">${n > 1 ? `<button class="fab" style="margin-left:0;background:#2e313d;color:#fff" onclick="state.step--;render()">Atrás</button>` : '<span></span>'}
+      <button class="fab" style="margin-right:0" onclick="${n < 3 ? 'state.step++;render()' : 'publish()'}">${n < 3 ? 'Siguiente' : 'Publicar'}</button></div></div>`;
+  },
+};
+
+/* ================= C: Biblioteca — lista siempre a mano, detalle al lado ================= */
+const C = {
+  name: 'Biblioteca',
+  frame(main) {
+    const list = state.sort === 'score' ? byScore(found()) : byDate(found());
+    return `<div class="shell"><aside><p style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>🎸 Cancionero</b><a class="btn" onclick="go({screen:'new'})">+ Nueva</a></p>
+      ${field('query', 'Buscar título o autor')}
+      <div class="tabs"><button class="${state.sort === 'score' ? 'on' : ''}" onclick="state.sort='score';render()">Mejor puntuadas</button><button class="${state.sort === 'date' ? 'on' : ''}" onclick="state.sort='date';render()">Recientes</button></div>
+      ${list.map(s => `<a class="item ${s.id === state.current && screen() === 'song' ? 'on' : ''}" onclick="open_(${s.id})"><span><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${esc(s.by)}</small></span><b>${s.score.toFixed(1)}</b></a>`).join('')}
+      </aside><main><a class="back" onclick="go({screen:'home'})">← Lista</a>${main}</main></div>`;
+  },
+  home() { return this.frame(`<p class="muted" style="margin-top:30vh;text-align:center">Elige una canción de la lista.</p>`); },
+  song() {
+    const s = song();
+    return this.frame(`<h1>${esc(s.title)}</h1><p>${esc(s.artist)} <span class="tag">${esc(s.title)} · ${twins(s).length + 1}</span></p><span class="muted">Por ${esc(s.by)}${s.note ? ' · ' + esc(s.note) : ''}</span>
+      <div class="cols"><div>${sheet(s.body, state.shift)}</div><div>
+        <div class="box"><b>Tono: ${tone(s)}</b> <button class="ghost" onclick="shift(-1)">−</button> <button class="ghost" onclick="shift(1)">+</button><div class="chordlist">${used(s.body, state.shift).map(c => `<span>${c}</span>`).join('')}</div></div>
+        <div class="box"><b style="font-size:1.6rem">★ ${s.score.toFixed(1)}</b> <span class="muted">${s.votes} votos</span>${s.by === 'tú' ? '' : slider()}</div>
+        ${twins(s).length ? `<div class="box"><b>La misma canción</b>${twins(s).map(t => `<a class="item" onclick="open_(${t.id})"><span>${esc(t.by)}<small>${esc(t.note)}</small></span><b>${t.score.toFixed(1)}</b></a>`).join('')}</div>` : ''}
+        <div class="box"><b>Comentarios</b>${commentList('item')}<input id="new-comment" placeholder="Comentar…"><button class="ghost" onclick="comment()" style="margin-top:6px">Enviar</button></div>
+      </div></div>`);
+  },
+  new() {
+    return this.frame(`<h1 style="margin-bottom:12px">Nueva canción</h1><div class="editor"><div>${field('title', 'Título')}<div style="height:8px"></div>${field('artist', 'Autor')}${hint()}<div style="height:8px"></div>${field('tone', 'Tono')}<div style="height:8px"></div>${area(20)}<p style="margin-top:10px"><button class="btn" onclick="publish()">Publicar</button></p></div>
+      <div class="box"><span class="muted">Vista previa en directo</span><div class="chordlist" style="margin-bottom:12px">${used(state.draft.body, 0).map(c => `<span>${c}</span>`).join('')}</div>${sheet(state.draft.body)}</div></div>`);
+  },
+};
+
+const variants = { A, B, C };
+function render() {
+  const k = variant(), v = variants[k], s = ['home','song','new'].includes(screen()) ? screen() : 'home';
+  if (k === 'B' && s === 'song') sheet(song().body); // rellena las secciones para los chips
+  document.body.className = `${k} on-${s}`;
+  document.getElementById('app').innerHTML = v[s]();
+  document.getElementById('label').textContent = `${k} · ${v.name}`;
+}
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowLeft') cycle(-1);
+  if (e.key === 'ArrowRight') cycle(1);
+});
+render();
+</script>
+</body>
+</html>
