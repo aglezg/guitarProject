@@ -1,0 +1,23 @@
+prototype/index.html
+  s_12914e45252139::t_9216a107945208 1-351
+prototype/song-layouts.html
+  s_12914e45252139::t_be135f40a4a952 1-391
+prototype/variants.html
+  s_12914e45252139::t_2a56ceaaff2272 1-341
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2e8c77f36a6cfb9eda95582ca722f36929f8a7ee",
+  "prompts": {},
+  "sessions": {
+    "s_12914e45252139": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bcfd188-5d48-4a43-91c9-6204dd28dcee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Adrian Gonzalez Galvan <glezgalvan.adrian@gmail.com>"
+    }
+  }
+}
